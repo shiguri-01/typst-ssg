@@ -1,5 +1,0 @@
-// import {
-//   "shiguri-01/typst-ssg" @lib,
-// }
-
-pkgtype(kind: "executable")

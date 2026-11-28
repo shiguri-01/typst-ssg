@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/async/fs",
+  "moonbitlang/typst/html",
+  "moonbitlang/typst/kit",
+  "moonbitlang/typst/kit/platform",
+  "moonbitlang/typst/library",
+  "moonbitlang/typst/syntax",
+  "moonbitlang/typst/typst",
+}
+
+pkgtype(kind: "executable")
