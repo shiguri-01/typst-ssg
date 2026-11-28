@@ -4,6 +4,12 @@ priv suberror CompileError {
 }
 
 ///|
+priv struct Article {
+  stem : String
+  html : String
+}
+
+///|
 fn compile_article(world : SiteWorld, name : String) -> String raise {
   try {
     let result : @library.Warned[
@@ -53,7 +59,7 @@ fn article_url(filename : String) -> String {
 }
 
 ///|
-fn index_html(articles : Array[(String, String)]) -> String {
+fn index_html(articles : Array[Article]) -> String {
   let index = StringBuilder()
   let header =
     #|<!DOCTYPE html>
@@ -70,12 +76,11 @@ fn index_html(articles : Array[(String, String)]) -> String {
     #|
   index.write_string(header)
   for article in articles {
-    let (stem, _) = article
-    let label = stem
+    let label = article.stem
       .replace_all(old="&", new="&amp;")
       .replace_all(old="<", new="&lt;")
       .replace_all(old=">", new="&gt;")
-    let href = article_url("\{stem}.html")
+    let href = article_url("\{article.stem}.html")
     index.write_string("<li><a href=\"\{href}\">\{label}</a></li>\n")
   }
   index.write_string("</ul>\n</body>\n</html>\n")
@@ -104,17 +109,16 @@ async fn generate() -> Unit {
       let path = @syntax.VirtualPath::new(name)
       let main = @syntax.RootedPath::new(Project, path).intern()
       let html = compile_article({ library, main, files, fonts, time, }, name)
-      articles.push((stem.to_owned(), html))
+      articles.push({ stem: stem.to_owned(), html, })
     }
   }
   @platform.create_dir_all("dist/articles")
   let generated = Set([])
   for article in articles {
-    let (stem, html) = article
-    let filename = "\{stem}.html"
+    let filename = "\{article.stem}.html"
     @platform.write_file(
       @platform.join("dist/articles", filename),
-      @utf8.encode(html),
+      @utf8.encode(article.html),
     )
     generated.add(filename)
   }
