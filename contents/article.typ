@@ -1,4 +1,7 @@
-#set document(title: "記事の生成と確認")
+#set document(
+  title: "記事の生成と確認",
+  description: "Typst 原稿の作成、HTML の生成、プレビューの手順を説明します。",
+)
 
 #set text(lang: "ja")
 

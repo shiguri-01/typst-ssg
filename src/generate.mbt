@@ -6,11 +6,16 @@ priv suberror CompileError {
 ///|
 priv struct Article {
   stem : String
+  info : @library.DocumentInfo
   html : String
 }
 
 ///|
-fn compile_article(world : SiteWorld, name : String) -> String raise {
+fn compile_article(
+  world : SiteWorld,
+  name : String,
+  stem : String,
+) -> Article raise {
   try {
     let result : @library.Warned[
       Result[@html.HtmlDocument, Array[@library.SourceDiagnostic]],
@@ -30,7 +35,9 @@ fn compile_article(world : SiteWorld, name : String) -> String raise {
         )
       }
     }
-    @html.html(document, @html.HtmlOptions::default())
+    add_table_of_contents(document.root())
+    let html = @html.html(document, @html.HtmlOptions::default())
+    { stem, info: document.info(), html, }
   } catch {
     @library.SourceError(errors) => {
       let messages = errors.map(error => error.message).join("\n")
@@ -41,10 +48,14 @@ fn compile_article(world : SiteWorld, name : String) -> String raise {
 
 ///|
 fn article_url(filename : String) -> String {
+  "articles/\{encode_url_component(filename)}"
+}
+
+///|
+fn encode_url_component(text : String) -> String {
   let url = StringBuilder()
-  url.write_string("articles/")
   let hex = "0123456789ABCDEF"
-  for byte in @utf8.encode(filename) {
+  for byte in @utf8.encode(text) {
     let value = byte.to_int()
     let char = value.unsafe_to_char()
     if char is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' | '~') {
@@ -56,6 +67,14 @@ fn article_url(filename : String) -> String {
     }
   }
   url.to_string()
+}
+
+///|
+fn escape_html_text(text : String) -> String {
+  text
+  .replace_all(old="&", new="&amp;")
+  .replace_all(old="<", new="&lt;")
+  .replace_all(old=">", new="&gt;")
 }
 
 ///|
@@ -76,12 +95,22 @@ fn index_html(articles : Array[Article]) -> String {
     #|
   index.write_string(header)
   for article in articles {
-    let label = article.stem
-      .replace_all(old="&", new="&amp;")
-      .replace_all(old="<", new="&lt;")
-      .replace_all(old=">", new="&gt;")
+    let title = match article.info.title {
+      Some(title) if !title.trim().is_empty() => title
+      _ => article.stem
+    }
+    let label = escape_html_text(title)
     let href = article_url("\{article.stem}.html")
-    index.write_string("<li><a href=\"\{href}\">\{label}</a></li>\n")
+    index.write_string("<li><a href=\"\{href}\">\{label}</a>")
+    if article.info.description is Some(description) &&
+      !description.trim().is_empty() {
+      index.write_string("<br>\{escape_html_text(description)}")
+    }
+    if !article.info.keywords.is_empty() {
+      let keywords = escape_html_text(article.info.keywords.join(", "))
+      index.write_string("<br>\{keywords}")
+    }
+    index.write_string("</li>\n")
   }
   index.write_string("</ul>\n</body>\n</html>\n")
   index.to_string()
@@ -108,8 +137,12 @@ async fn generate() -> Unit {
       @platform.stat_kind(@platform.join("contents", name)) is File {
       let path = @syntax.VirtualPath::new(name)
       let main = @syntax.RootedPath::new(Project, path).intern()
-      let html = compile_article({ library, main, files, fonts, time, }, name)
-      articles.push({ stem: stem.to_owned(), html, })
+      let article = compile_article(
+        { library, main, files, fonts, time, },
+        name,
+        stem.to_owned(),
+      )
+      articles.push(article)
     }
   }
   @platform.create_dir_all("dist/articles")
