@@ -14,3 +14,13 @@ a {
 pre {
   overflow-x: auto;
 }
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid;
+  padding: 0.25rem 0.5rem;
+}
