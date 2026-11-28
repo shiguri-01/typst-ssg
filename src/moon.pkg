@@ -1,6 +1,8 @@
 import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/async/fs",
+  "moonbitlang/async/http",
+  "moonbitlang/async/socket",
   "moonbitlang/typst/html",
   "moonbitlang/typst/kit",
   "moonbitlang/typst/kit/platform",
