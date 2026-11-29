@@ -1,9 +1,4 @@
 ///|
-priv suberror RouteError {
-  RouteError(String)
-}
-
-///|
 priv struct Route {
   source : String
   segments : Array[String]
@@ -14,21 +9,13 @@ priv struct Route {
 fn Route::url(self : Route) -> String {
   match self.segments {
     [] => "/"
-    segments => "/\{segments.map(encode_url_component).join("/")}/"
+    segments => "/\{segments.map(@site_path.encode_url_component).join("/")}/"
   }
 }
 
 ///|
 fn Route::output_dir(self : Route, root : String) -> String {
   self.segments.fold(init=root, @platform.join)
-}
-
-///|
-async fn file_kind(path : String) -> @fs.FileKind? {
-  Some(@fs.kind(path, follow_symlink=false)) catch {
-    @os_error.OsError(NotFound, ..) => None
-    error => raise error
-  }
 }
 
 ///|
@@ -40,7 +27,7 @@ async fn discover_routes(root : String) -> Array[Route] {
 }
 
 ///|
-fn validate_routes(routes : ArrayView[Route]) -> Unit raise RouteError {
+fn validate_routes(routes : ArrayView[Route]) -> Unit raise BuildError {
   let pages : Map[String, String] = Map([])
   let directories : Map[String, String] = Map([])
   for route in routes {
@@ -53,7 +40,7 @@ fn validate_routes(routes : ArrayView[Route]) -> Unit raise RouteError {
         segment.has_suffix(" ") {
         raise RouteError("\{route.source}: invalid route segment \{segment}")
       }
-      directory = "\{directory}\{encode_url_component(segment)}/"
+      directory = "\{directory}\{@site_path.encode_url_component(segment)}/"
       let key = directory.to_lower()
       if directories.get(key) is Some(other) && other != directory {
         raise RouteError(
@@ -79,7 +66,7 @@ async fn scan_routes(
   inherited : Array[String],
   routes : Array[Route],
 ) -> Unit {
-  let layouts = if file_kind(@platform.join(dir, "_layout.typ"))
+  let layouts = if @site_path.file_kind(@platform.join(dir, "_layout.typ"))
     is Some(Regular) {
     [..inherited, [..parents, "_layout.typ"].join("/")]
   } else {
@@ -91,7 +78,7 @@ async fn scan_routes(
       continue
     }
     let path = @platform.join(dir, name)
-    match file_kind(path) {
+    match @site_path.file_kind(path) {
       Some(Directory) => scan_routes(path, [..parents, name], layouts, routes)
       Some(Regular) if name.strip_suffix(".typ") is Some(stem) => {
         let segments = if stem == "index" {
@@ -104,22 +91,4 @@ async fn scan_routes(
       _ => ()
     }
   }
-}
-
-///|
-fn encode_url_component(text : String) -> String {
-  let url = StringBuilder()
-  let hex = "0123456789ABCDEF"
-  for byte in @utf8.encode(text) {
-    let value = byte.to_int()
-    let char = value.unsafe_to_char()
-    if char is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' | '~') {
-      url.write_char(char)
-    } else {
-      url.write_char('%')
-      url.write_char(hex[value / 16].to_int().unsafe_to_char())
-      url.write_char(hex[value % 16].to_int().unsafe_to_char())
-    }
-  }
-  url.to_string()
 }

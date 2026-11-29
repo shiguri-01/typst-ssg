@@ -1,6 +1,5 @@
 import {
   "moonbitlang/core/async/fs",
-  "moonbitlang/core/async/os_error",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/typst/html",
   "moonbitlang/typst/kit",
@@ -8,18 +7,16 @@ import {
   "moonbitlang/typst/library",
   "moonbitlang/typst/syntax",
   "moonbitlang/typst/typst",
+  "shiguri-01/typst-ssg/internal/site_path",
 }
 
 import {
   "moonbitlang/core/async",
 } for "wbtest"
 
-pkgtype(kind: "executable")
-
 options(
   "allow-experimental-packages": [
     "moonbitlang/core/async",
     "moonbitlang/core/async/fs",
-    "moonbitlang/core/async/os_error",
   ],
 )

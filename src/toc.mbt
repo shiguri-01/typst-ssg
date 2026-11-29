@@ -113,7 +113,7 @@ fn add_table_of_contents(root : @html.HtmlElement) -> Unit {
     write_heading_text(heading.children, text)
     let label = text.to_string()
     let link = @html.HtmlElement::new(@library.tag_a)
-      .with_attr(@library.attr_href, "#\{encode_url_component(id)}")
+      .with_attr(@library.attr_href, "#\{@site_path.encode_url_component(id)}")
       .with_children([@html.HtmlNode::text(label, heading.span)])
     items.push(
       Element(

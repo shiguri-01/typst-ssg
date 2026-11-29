@@ -69,8 +69,10 @@ async test "build wraps nested pages and preserves page metadata and relative im
   assert_true(html.contains(">Second section</a>"), msg=html)
   let blog = @fs.read_text(blog_index)
   assert_true(blog.contains("Blog home"))
-  assert_true(file_kind(@platform.join(output, "blog/_shared")) is None)
-  assert_true(file_kind(@platform.join(output, "_partials")) is None)
+  assert_true(
+    @site_path.file_kind(@platform.join(output, "blog/_shared")) is None,
+  )
+  assert_true(@site_path.file_kind(@platform.join(output, "_partials")) is None)
   fixture_file(source, "broken.typ", "#unknown-field")
   let failed = try {
     build(source, output, b"replacement")
@@ -85,16 +87,8 @@ async test "build wraps nested pages and preserves page metadata and relative im
   @fs.remove(@platform.join(source, "broken.typ"))
   @fs.remove(@platform.join(source, page_name))
   build(source, output, b"")
-  assert_true(file_kind(page) is None)
+  assert_true(@site_path.file_kind(page) is None)
   assert_eq(@fs.read_text(blog_index), blog)
-}
-
-///|
-test "route URL encoding uses UTF-8" {
-  assert_eq(
-    encode_url_component("日本 語#"),
-    "%E6%97%A5%E6%9C%AC%20%E8%AA%9E%23",
-  )
 }
 
 ///|
@@ -106,6 +100,7 @@ test "route directories cannot conflict with generated files or casing" {
     None
   } catch {
     RouteError(message) => Some(message)
+    error => raise error
   }
   guard reserved is Some(message) else {
     fail("expected a reserved path error")
@@ -119,6 +114,7 @@ test "route directories cannot conflict with generated files or casing" {
     None
   } catch {
     RouteError(message) => Some(message)
+    error => raise error
   }
   guard mixed_case is Some(message) else {
     fail("expected a directory case conflict")

@@ -2,8 +2,13 @@
 package "shiguri-01/typst-ssg"
 
 // Values
+pub async fn build(String, String, Bytes) -> Unit
 
 // Errors
+pub suberror BuildError {
+  CompileError(String)
+  RouteError(String)
+}
 
 // Types and methods
 

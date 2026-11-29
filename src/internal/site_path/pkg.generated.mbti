@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "shiguri-01/typst-ssg/internal/site_path"
+
+import {
+  "moonbitlang/core/async/fs",
+}
+
+// Values
+pub fn encode_url_component(String) -> String
+
+pub async fn file_kind(String) -> @fs.FileKind?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
