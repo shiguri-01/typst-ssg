@@ -1,6 +1,10 @@
 import {
+  "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/path",
+  "moonbitlang/core/random",
   "moonbitlang/typst/html",
   "moonbitlang/typst/kit",
   "moonbitlang/typst/kit/platform",
@@ -10,13 +14,10 @@ import {
   "shiguri-01/typst-ssg/internal/site_path",
 }
 
-import {
-  "moonbitlang/core/async",
-} for "wbtest"
-
 options(
   "allow-experimental-packages": [
     "moonbitlang/core/async",
     "moonbitlang/core/async/fs",
+    "moonbitlang/core/async/os_error",
   ],
 )
