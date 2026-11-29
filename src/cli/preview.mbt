@@ -6,9 +6,11 @@ async fn preview_file(root : String, path : StringView) -> String? {
     "/style.css" => Some(@platform.join(root, "style.css"))
     ['/', .. segments, '/'] => {
       let mut dir = root
-      for segment in segments.split("/") {
-        guard @site_path.is_route_segment(segment) else { return None }
-        let child = @platform.join(dir, segment.to_owned())
+      for part in segments.split("/") {
+        guard @site_path.RouteSegment::parse(part) is Some(segment) else {
+          return None
+        }
+        let child = @platform.join(dir, segment.as_string())
         guard @site_path.file_kind(child) is Some(Directory) else {
           return None
         }

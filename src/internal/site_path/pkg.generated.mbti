@@ -8,11 +8,14 @@ import {
 // Values
 pub async fn file_kind(String) -> @fs.FileKind?
 
-pub fn is_route_segment(StringView) -> Bool
-
 // Errors
 
 // Types and methods
+pub struct RouteSegment {
+  // private fields
+}
+pub fn RouteSegment::as_string(Self) -> String
+pub fn RouteSegment::parse(StringView) -> Self?
 
 // Type aliases
 

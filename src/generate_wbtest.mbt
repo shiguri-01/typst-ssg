@@ -30,7 +30,8 @@ async test "build wraps nested pages and preserves page metadata and relative im
     #|#import "_shared.typ": marker
     #|#let page-info = (title: "Page title", description: "Page description", lang: "ja")
     #|= Page heading
-    #|== First section
+    #|#html.elem("div", attrs: (id: "toc-section-1"))[]
+    #|== First *section*
     #|#marker
     #|#html.elem("h2", attrs: (id: "日本 語#"))[Second section]
   fixture_file(source, page_name, page_source)
@@ -63,7 +64,10 @@ async test "build wraps nested pages and preserves page metadata and relative im
     msg=html,
   )
   assert_true(!html.contains(">Site chrome</a>"), msg=html)
-  assert_true(html.contains(">First section</a>"), msg=html)
+  assert_true(
+    html.contains("href=\"#toc-section-3\">First section</a>"),
+    msg=html,
+  )
   assert_true(html.contains(">Second section</a>"), msg=html)
   assert_true(
     html.contains("href=\"#%E6%97%A5%E6%9C%AC%20%E8%AA%9E%23\""),
@@ -91,6 +95,27 @@ async test "build wraps nested pages and preserves page metadata and relative im
   build(source, output, b"")
   assert_true(@site_path.file_kind(page) is None)
   assert_eq(@fs.read_text(blog_index), blog)
+}
+
+///|
+async test "table of contents excludes the article title and requires two sections" {
+  let root = @fs.tmpdir(prefix="typst-ssg-toc")
+  defer @fs.remove(root, recursive=true)
+  let source = @platform.join(root, "contents")
+  let output = @platform.join(root, "dist")
+  @fs.mkdir(source)
+  fixture_file(
+    source, "index.typ", "= Article title\n== First section\n== Second section",
+  )
+  fixture_file(source, "short.typ", "= Short article\n== Only section")
+  build(source, output, b"")
+  let article = @fs.read_text(@platform.join(output, "index.html"))
+  assert_true(article.contains("aria-label=\"Contents\""), msg=article)
+  assert_false(article.contains(">Article title</a>"), msg=article)
+  assert_true(article.contains(">First section</a>"), msg=article)
+  assert_true(article.contains(">Second section</a>"), msg=article)
+  let short = @fs.read_text(@platform.join(output, "short/index.html"))
+  assert_false(short.contains("<nav"), msg=short)
 }
 
 ///|
