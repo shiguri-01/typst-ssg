@@ -1,4 +1,4 @@
-#set document(title: "Markup")
+#let page-info = (title: "Markup")
 
 = Markup
 

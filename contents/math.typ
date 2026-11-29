@@ -1,4 +1,4 @@
-#set document(title: "Math")
+#let page-info = (title: "Math")
 
 = Math
 

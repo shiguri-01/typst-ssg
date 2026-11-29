@@ -1,7 +1,7 @@
 ///|
 priv struct SiteWorld {
   library : @library.Library
-  main : @syntax.FileId
+  entry : @syntax.Source
   files : @kit.FileStore[SiteFiles]
   fonts : @kit.FontStore
   time : @kit.Time
@@ -32,17 +32,25 @@ impl @library.World for SiteWorld with fn library(self) {
 
 ///|
 impl @library.World for SiteWorld with fn main(self) {
-  self.main
+  self.entry.id()
 }
 
 ///|
 impl @library.World for SiteWorld with fn source(self, id) {
-  self.files.source(id)
+  if id == self.entry.id() {
+    self.entry
+  } else {
+    self.files.source(id)
+  }
 }
 
 ///|
 impl @library.World for SiteWorld with fn file(self, id) {
-  self.files.file(id)
+  if id == self.entry.id() {
+    @utf8.encode(self.entry.text())
+  } else {
+    self.files.file(id)
+  }
 }
 
 ///|

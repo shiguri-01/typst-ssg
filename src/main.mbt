@@ -3,14 +3,13 @@ async fn main {
   try {
     match @platform.args() {
       [] | ["build"] => generate()
-      ["preview"] => preview()
       _ => {
-        @platform.print_stderr("Usage: moon run src -- [build|preview]\n")
+        @platform.print_stderr("Usage: moon run src -- [build]\n")
         @platform.exit(1)
       }
     }
   } catch {
-    CompileError(message) => {
+    CompileError(message) | RouteError(message) => {
       @platform.print_stderr("\{message}\n")
       @platform.exit(1)
     }

@@ -1,6 +1,4 @@
-#set document(title: "日本語の文章")
-
-#set text(lang: "ja")
+#let page-info = (title: "日本語の文章", lang: "ja")
 
 = 日本語の文章
 

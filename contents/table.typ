@@ -1,6 +1,4 @@
-#set document(title: "表")
-
-#set text(lang: "ja")
+#let page-info = (title: "表", lang: "ja")
 
 = 表
 

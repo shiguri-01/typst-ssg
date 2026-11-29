@@ -1,6 +1,4 @@
-#set document(title: "リンクと脚注")
-
-#set text(lang: "ja")
+#let page-info = (title: "リンクと脚注", lang: "ja")
 
 = リンクと脚注
 

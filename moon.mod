@@ -12,5 +12,6 @@ preferred_target = "native"
 
 import {
   "moonbitlang/typst@0.1.10",
-  "moonbitlang/async@0.22.5",
+  // Typst's transitive async dependency must share the core/async runtime.
+  "moonbitlang/async@0.22.10",
 }
