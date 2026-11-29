@@ -1,7 +1,6 @@
 import {
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",
-  "moonbitlang/core/encoding/utf8",
 }
 
 options(

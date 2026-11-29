@@ -6,16 +6,9 @@ async fn preview_file(root : String, path : StringView) -> String? {
     "/style.css" => Some(@platform.join(root, "style.css"))
     ['/', .. segments, '/'] => {
       let mut dir = root
-      // Match encoded URL segments against entries, never use request text as a file path.
       for segment in segments.split("/") {
-        let names = @fs.readdir(dir)
-        guard names
-          .iter()
-          .find_first(name => segment == @site_path.encode_url_component(name))
-          is Some(name) else {
-          return None
-        }
-        let child = @platform.join(dir, name)
+        guard @site_path.is_route_segment(segment) else { return None }
+        let child = @platform.join(dir, segment.to_owned())
         guard @site_path.file_kind(child) is Some(Directory) else {
           return None
         }

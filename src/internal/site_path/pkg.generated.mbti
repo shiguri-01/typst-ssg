@@ -6,9 +6,9 @@ import {
 }
 
 // Values
-pub fn encode_url_component(String) -> String
-
 pub async fn file_kind(String) -> @fs.FileKind?
+
+pub fn is_route_segment(StringView) -> Bool
 
 // Errors
 

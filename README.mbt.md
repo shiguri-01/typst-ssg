@@ -9,7 +9,9 @@ CLI は `src/cli/` にあります。MoonBit から生成処理を呼び出す�
 | `contents/index.typ` | `/` | `dist/index.html` |
 | `contents/about.typ` | `/about/` | `dist/about/index.html` |
 | `contents/blog/index.typ` | `/blog/` | `dist/blog/index.html` |
-| `contents/blog/hello.typ` | `/blog/hello/` | `dist/blog/hello/index.html` |
+| `contents/blog/post-2.typ` | `/blog/post-2/` | `dist/blog/post-2/index.html` |
+
+公開ページのファイル名（`.typ` を除く）と、`contents/` からのディレクトリ名には、英小文字 `a-z`、数字 `0-9`、ハイフン `-` を使います。ビルド時に名前を検証し、規則に合わない原稿のパスをエラーに表示します。URL では各要素を `/` で区切り、最後にも `/` を付けます。
 
 `_` または `.` で始まるファイルやディレクトリは公開ページになりません。部品は `_shared.typ` などに置いて、ページやレイアウトから `import` できます。`blog.typ` と `blog/index.typ` のように同じ URL を定義すると、ビルドはエラーになります。
 

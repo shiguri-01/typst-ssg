@@ -9,7 +9,7 @@ priv struct Route {
 fn Route::url(self : Route) -> String {
   match self.segments {
     [] => "/"
-    segments => "/\{segments.map(@site_path.encode_url_component).join("/")}/"
+    segments => "/\{segments.join("/")}/"
   }
 }
 
@@ -29,25 +29,13 @@ async fn discover_routes(root : String) -> Array[Route] {
 ///|
 fn validate_routes(routes : ArrayView[Route]) -> Unit raise BuildError {
   let pages : Map[String, String] = Map([])
-  let directories : Map[String, String] = Map([])
   for route in routes {
-    let mut directory = "/"
-    for i, segment in route.segments {
-      let name = segment.to_lower()
-      if name == "index.html" ||
-        (i == 0 && name == "style.css") ||
-        segment.has_suffix(".") ||
-        segment.has_suffix(" ") {
-        raise RouteError("\{route.source}: invalid route segment \{segment}")
-      }
-      directory = "\{directory}\{@site_path.encode_url_component(segment)}/"
-      let key = directory.to_lower()
-      if directories.get(key) is Some(other) && other != directory {
+    for segment in route.segments {
+      guard @site_path.is_route_segment(segment[:]) else {
         raise RouteError(
-          "\{route.source}: \{directory} conflicts with \{other} on case-insensitive filesystems",
+          "\{route.source}: invalid route segment \{segment}; use lowercase ASCII letters, digits, or hyphens",
         )
       }
-      directories[key] = directory
     }
     let url = route.url()
     if pages.get(url) is Some(other) {

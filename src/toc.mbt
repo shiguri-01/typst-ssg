@@ -72,6 +72,24 @@ fn write_heading_text(
 }
 
 ///|
+fn encode_fragment(text : String) -> String {
+  let fragment = StringBuilder()
+  let hex = "0123456789ABCDEF"
+  for byte in @utf8.encode(text) {
+    let value = byte.to_int()
+    let char = value.unsafe_to_char()
+    if char is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' | '~') {
+      fragment.write_char(char)
+    } else {
+      fragment.write_char('%')
+      fragment.write_char(hex[value / 16].to_int().unsafe_to_char())
+      fragment.write_char(hex[value % 16].to_int().unsafe_to_char())
+    }
+  }
+  fragment.to_string()
+}
+
+///|
 fn add_table_of_contents(root : @html.HtmlElement) -> Unit {
   guard find_page_content(root) is Some(content) else { return }
   let headings = []
@@ -113,7 +131,7 @@ fn add_table_of_contents(root : @html.HtmlElement) -> Unit {
     write_heading_text(heading.children, text)
     let label = text.to_string()
     let link = @html.HtmlElement::new(@library.tag_a)
-      .with_attr(@library.attr_href, "#\{@site_path.encode_url_component(id)}")
+      .with_attr(@library.attr_href, "#\{encode_fragment(id)}")
       .with_children([@html.HtmlNode::text(label, heading.span)])
     items.push(
       Element(

@@ -25,21 +25,19 @@ async test "build wraps nested pages and preserves page metadata and relative im
   fixture_file(source, "blog/_layout.typ", blog_layout)
   fixture_file(source, "blog/_shared.typ", "#let marker = [Blog chrome]")
   fixture_file(source, "blog/index.typ", "= Blog home")
-  let page_name = "blog/a b#.typ"
+  let page_name = "blog/post-2.typ"
   let page_source =
     #|#import "_shared.typ": marker
     #|#let page-info = (title: "Page title", description: "Page description", lang: "ja")
     #|= Page heading
     #|== First section
     #|#marker
-    #|== Second section
+    #|#html.elem("h2", attrs: (id: "日本 語#"))[Second section]
   fixture_file(source, page_name, page_source)
-  let routes = discover_routes(source)
-  assert_eq(routes.map(Route::url), ["/blog/a%20b%23/", "/blog/", "/"])
   build(source, output, b"body {}")
   let stylesheet = @platform.join(output, "style.css")
   let home = @fs.read_text(@platform.join(output, "index.html"))
-  let page = @platform.join(output, "blog/a b#/index.html")
+  let page = @platform.join(output, "blog/post-2/index.html")
   let blog_index = @platform.join(output, "blog/index.html")
   assert_eq(@fs.read_binary(stylesheet), b"body {}")
   assert_true(home.contains("href=\"style.css\""))
@@ -67,6 +65,10 @@ async test "build wraps nested pages and preserves page metadata and relative im
   assert_true(!html.contains(">Site chrome</a>"), msg=html)
   assert_true(html.contains(">First section</a>"), msg=html)
   assert_true(html.contains(">Second section</a>"), msg=html)
+  assert_true(
+    html.contains("href=\"#%E6%97%A5%E6%9C%AC%20%E8%AA%9E%23\""),
+    msg=html,
+  )
   let blog = @fs.read_text(blog_index)
   assert_true(blog.contains("Blog home"))
   assert_true(
@@ -92,34 +94,21 @@ async test "build wraps nested pages and preserves page metadata and relative im
 }
 
 ///|
-test "route directories cannot conflict with generated files or casing" {
-  let reserved = try {
-    validate_routes([
-      { source: "style.css.typ", segments: ["style.css"], layouts: [], },
-    ])
-    None
-  } catch {
-    RouteError(message) => Some(message)
-    error => raise error
+async test "build rejects invalid page and directory names" {
+  let root = @fs.tmpdir(prefix="typst-ssg-invalid-route")
+  defer @fs.remove(root, recursive=true)
+  let source = @platform.join(root, "contents")
+  let output = @platform.join(root, "dist")
+  @fs.mkdir(@platform.join(source, "Blog"), recursive=true)
+  for name in ["Blog/index.typ", "post_2.typ"] {
+    fixture_file(source, name, "= Page")
+    let result = Ok(build(source, output, b"")) catch { error => Err(error) }
+    guard result is Err(RouteError(message)) else {
+      fail("expected an invalid route error for \{name}")
+    }
+    assert_true(message.contains(name), msg=message)
+    @fs.remove(@platform.join(source, name))
   }
-  guard reserved is Some(message) else {
-    fail("expected a reserved path error")
-  }
-  assert_true(message.contains("invalid route segment style.css"))
-  let mixed_case = try {
-    validate_routes([
-      { source: "Blog.typ", segments: ["Blog"], layouts: [], },
-      { source: "blog/post.typ", segments: ["blog", "post"], layouts: [], },
-    ])
-    None
-  } catch {
-    RouteError(message) => Some(message)
-    error => raise error
-  }
-  guard mixed_case is Some(message) else {
-    fail("expected a directory case conflict")
-  }
-  assert_true(message.contains("/blog/ conflicts with /Blog/"))
 }
 
 ///|
